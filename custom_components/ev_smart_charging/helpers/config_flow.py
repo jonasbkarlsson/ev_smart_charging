@@ -28,6 +28,7 @@ from ..const import (
     PLATFORM_GENERIC,
     PLATFORM_GESPOT,
     PLATFORM_NORDPOOL,
+    PLATFORM_STROMLIGNING,
     PLATFORM_TGE,
     PLATFORM_OCPP,
     PLATFORM_TESLA_FLEET,
@@ -132,6 +133,8 @@ class FindEntity:
             sensor = FindEntity.find_tge_sensor(hass)
         if len(sensor) == 0:
             sensor = FindEntity.find_entsoe_sensor(hass)
+        if len(sensor) == 0:
+            sensor = FindEntity.find_stromligning_sensor(hass)
         return sensor
 
     @staticmethod
@@ -182,6 +185,22 @@ class FindEntity:
                 entity_id = entry[1].entity_id
                 if "average_electricity_price" in entity_id:
                     return entity_id
+        return ""
+
+    @staticmethod
+    def find_stromligning_sensor(hass: HomeAssistant) -> str:
+        """Search for Stromligning sensor"""
+        entity_registry: EntityRegistry = async_entity_registry_get(hass)
+        registry_entries: UserDict[str, RegistryEntry] = (
+            entity_registry.entities.items()
+        )
+        for entry in registry_entries:
+            if (
+                entry[1].platform == PLATFORM_STROMLIGNING
+                and entry[1].unique_id.startswith("daily_prices_")
+                and not entry[1].unique_id.startswith("daily_prices_ex_vat_")
+            ):
+                return entry[1].entity_id
         return ""
 
     @staticmethod

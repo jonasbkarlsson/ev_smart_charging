@@ -12,6 +12,7 @@ from custom_components.ev_smart_charging.const import (
     PLATFORM_GENERIC,
     PLATFORM_GESPOT,
     PLATFORM_NORDPOOL,
+    PLATFORM_STROMLIGNING,
     PLATFORM_TGE,
 )
 
@@ -45,6 +46,10 @@ class PriceFormat:
         if platform == PLATFORM_TGE:
             self.start = "time"
             self.value = "price"
+            self.start_is_string = False
+        if platform == PLATFORM_STROMLIGNING:
+            self.start = "start"
+            self.value = "value"
             self.start_is_string = False
 
 
@@ -102,6 +107,19 @@ def convert_raw_item(item: dict[str, Any], price_format: PriceFormat) -> dict[st
     # {'time': datetime.datetime(2023, 3, 6, 0, 0,
     #          tzinfo=<DstTzInfo 'Europe/Stockholm' CET+1:00:00 STD>),
     #  'price': 146.96}
+
+    # PLATFORM_STROMLIGNING (daily_prices sensor)
+    #
+    # Array of item = {
+    #   "start": datetime,
+    #   "end": datetime,
+    #   "value": float,
+    # }
+    # {'value': 1.2345,
+    #  'start': datetime.datetime(2023, 3, 6, 0, 0,
+    #           tzinfo=zoneinfo.ZoneInfo(key='Europe/Copenhagen')),
+    #  'end': datetime.datetime(2023, 3, 6, 1, 0,
+    #         tzinfo=zoneinfo.ZoneInfo(key='Europe/Copenhagen'))}
 
     # PLATFORM_GENERIC
     #
