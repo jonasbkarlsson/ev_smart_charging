@@ -24,6 +24,7 @@ from tests.helpers.helpers import (
     MockPriceEntityEnergiDataService,
     MockPriceEntityEntsoe,
     MockPriceEntityGeneric,
+    MockPriceEntityStromligning,
 )
 from tests.price import (
     PRICE_20220930,
@@ -311,6 +312,25 @@ async def test_get_raw_today_local(hass, set_cet_timezone, freezer):
     raw_today_local = price_adaptor.get_raw_today_local(price_state)
     assert raw_today_local.data == PRICE_20220930_15MIN
 
+    # Test PLATFORM_STROMLIGNING
+    MockPriceEntityStromligning.create(hass, entity_registry)
+    await hass.async_block_till_done()
+    price_sensor = FindEntity.find_stromligning_sensor(hass)
+    assert price_sensor == "sensor.stromligning_daily_prices"
+    price_state = hass.states.get(price_sensor)
+    assert price_state is not None
+    price_adaptor.initiate(price_state)
+    raw_today_local = price_adaptor.get_raw_today_local(price_state)
+    assert raw_today_local is not None
+    assert not raw_today_local.data
+
+    MockPriceEntityStromligning.set_state(hass, PRICE_20220930, None)
+    await hass.async_block_till_done()
+    price_state = hass.states.get(price_sensor)
+    price_adaptor.initiate(price_state)
+    raw_today_local = price_adaptor.get_raw_today_local(price_state)
+    assert raw_today_local.data == PRICE_20220930_15MIN
+
 
 async def test_get_raw_tomorrow_local(hass, set_cet_timezone, freezer):
     """Test get_raw_tomorrow_local"""
@@ -392,6 +412,25 @@ async def test_get_raw_tomorrow_local(hass, set_cet_timezone, freezer):
     assert not raw_tomorrow_local.data
 
     MockPriceEntityGeneric.set_state(hass, PRICE_20220930_ENTSOE, PRICE_20221001_ENTSOE)
+    await hass.async_block_till_done()
+    price_state = hass.states.get(price_sensor)
+    price_adaptor.initiate(price_state)
+    raw_tomorrow_local = price_adaptor.get_raw_tomorrow_local(price_state)
+    assert raw_tomorrow_local.data == PRICE_20221001_15MIN
+
+    # Test PLATFORM_STROMLIGNING
+    MockPriceEntityStromligning.create(hass, entity_registry)
+    await hass.async_block_till_done()
+    price_sensor = FindEntity.find_stromligning_sensor(hass)
+    assert price_sensor == "sensor.stromligning_daily_prices"
+    price_state = hass.states.get(price_sensor)
+    assert price_state is not None
+    price_adaptor.initiate(price_state)
+    raw_tomorrow_local = price_adaptor.get_raw_tomorrow_local(price_state)
+    assert raw_tomorrow_local is not None
+    assert not raw_tomorrow_local.data
+
+    MockPriceEntityStromligning.set_state(hass, PRICE_20220930, PRICE_20221001)
     await hass.async_block_till_done()
     price_state = hass.states.get(price_sensor)
     price_adaptor.initiate(price_state)
