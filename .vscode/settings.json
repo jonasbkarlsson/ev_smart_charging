@@ -1,5 +1,5 @@
 {
-    "python.defaultInterpreterPath": "/usr/bin/python",
+    "python.defaultInterpreterPath": "/usr/local/bin/python",
     "files.associations": {
         "*.yaml": "home-assistant"
     },
@@ -17,5 +17,6 @@
     "editor.defaultFormatter": "ms-python.black-formatter",
     "[python]": {
       "editor.defaultFormatter": "ms-python.black-formatter"
-    }
+    },
+    "python-envs.defaultEnvManager": "ms-python.python:system"
 }
