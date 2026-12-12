@@ -1,2 +1,2 @@
 colorlog==6.12.0
-homeassistant==2026.6.4
+homeassistant==2026.11.3
