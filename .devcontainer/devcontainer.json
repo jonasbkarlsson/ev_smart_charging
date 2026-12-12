@@ -4,6 +4,9 @@
 {
 	"name": "EV Smart Charging",
 	"image": "mcr.microsoft.com/devcontainers/python:3.14",
+	"features": {
+		"ghcr.io/devcontainers/features/github-cli:1": {}
+	},
 	"postCreateCommand": "scripts/setup",
 	"forwardPorts": [
 		8123
