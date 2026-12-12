@@ -3,7 +3,7 @@
     "files.associations": {
         "*.yaml": "home-assistant"
     },
-    "python.testing.cwd": "/workspaces/ev_smart_charging/tests",
+    "python.testing.cwd": "${workspaceFolder}/tests",
     "python.testing.pytestArgs": [
         "--cov-report=html:cov_html",
         "--cov=custom_components.ev_smart_charging"
@@ -11,7 +11,7 @@
     "python.testing.unittestEnabled": false,
     "python.testing.pytestEnabled": true,
     "python.analysis.extraPaths": [
-        "/home/vscode/.local/lib/python3.13/site-packages/homeassistant"
+        "/home/vscode/.local/lib/python3.14/site-packages/homeassistant"
     ],
     "editor.formatOnSave": true,
     "editor.defaultFormatter": "ms-python.black-formatter",
