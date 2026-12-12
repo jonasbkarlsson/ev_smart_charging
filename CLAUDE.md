@@ -9,11 +9,11 @@ EV Smart Charging is a HACS custom integration for Home Assistant (domain `ev_sm
 ## Commands
 
 ```bash
-pip install -r requirements_dev.txt -r requirements_test.txt   # see scripts/setup (devcontainer postCreate)
+pip install -r requirements_dev.txt -r requirements_test.txt -r requirements_style.txt   # see scripts/setup (devcontainer postCreate)
 pytest tests                                                   # all tests (asyncio_mode=auto, testpaths=tests in pyproject.toml)
 pytest tests/test_init.py -k test_setup_unload_and_reload_entry   # single test
 pytest -n auto --cov custom_components.ev_smart_charging --cov-report term-missing tests   # as CI does
-black .                                                        # CI runs black (line length 88); flake8/isort config is in setup.cfg
+black .                                                        # Black is pinned in requirements_style.txt (line length 88); CI runs `black --check --diff .` and fails on unformatted code; flake8/isort config is in setup.cfg
 scripts/pytest_all_ha_versions_python314                       # matrix over many HA versions (also _python311/312/313)
 ```
 
