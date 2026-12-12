@@ -11,3 +11,6 @@ config/*
 !config/configuration.yaml
 custom_components/*
 !custom_components/ev_smart_charging
+
+# Claude Code local settings
+.claude/settings.local.json
