@@ -21,12 +21,13 @@
 				"ms-python.vscode-pylance",
 				"donjayamanne.githistory",
 				"ms-python.pylint",
-				"ms-python.black-formatter"
+				"ms-python.black-formatter",
+				"anthropic.claude-code"
 			],
 			"settings": {
 				"files.eol": "\n",
 				"editor.tabSize": 4,
-				"python.pythonPath": "/usr/bin/python3",
+				"python.defaultInterpreterPath": "/usr/local/bin/python",
 				"python.analysis.autoSearchPaths": false,
 				"editor.defaultFormatter": "ms-python.black-formatter",
 				"editor.formatOnPaste": false,
