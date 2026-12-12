@@ -69,7 +69,7 @@ jobs:
             -p no:sugar \
             tests
       - name: "Upload coverage to Codecov"
-        if: ${{ matrix.python-version == '3.14' }}
+        if: ${{ matrix.python-version == '3.14' && github.event.pull_request.user.login == github.repository_owner }}
         uses: codecov/codecov-action@v7
         with:
           token: ${{ secrets.CODECOV_TOKEN }}
