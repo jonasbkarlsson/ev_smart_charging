@@ -57,7 +57,8 @@ run_next_test "auto"
 pip3 install -qq homeassistant==2026.10.4 pytest-homeassistant-custom-component==0.13.375
 run_next_test "auto"
 
-pip3 uninstall -yqq pytest-homeassistant-custom-component
-pip3 install -qq homeassistant==2026.11.0b1 \
-  "pytest-home-assistant @ git+https://github.com/home-assistant/core@2026.11.0b1#subdirectory=packages/pytest-home-assistant"
+pip3 install -qq homeassistant==2026.11.3 pytest-homeassistant==2026.11.3
+run_next_test "auto"
+
+pip3 install -qq homeassistant==2026.12.2 pytest-homeassistant==2026.12.2
 run_next_test "auto"
