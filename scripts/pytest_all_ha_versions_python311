@@ -37,6 +37,7 @@ run_next_test() {
 #run_first_test "auto"
 
 pip3 install -qq homeassistant==2023.4.6 pytest-homeassistant-custom-component==0.13.23
+pip3 install -qq tzdata
 run_first_test "auto"
 
 pip3 install -qq homeassistant==2023.5.4 pytest-homeassistant-custom-component==0.13.32
