@@ -134,5 +134,21 @@ async def test_coordinator_low_soc_charging1(
     assert coordinator.auto_charging_state == STATE_OFF
     assert coordinator.sensor.state == STATE_OFF
 
+    # SOC drops below the level again while still connected: no new session
+    MockSOCEntity.set_state(hass, "15")
+    await coordinator.update_sensors()
+    await hass.async_block_till_done()
+    assert coordinator.low_soc_charging_state == STATE_OFF
+    assert coordinator.auto_charging_state == STATE_OFF
+    assert coordinator.sensor.state == STATE_OFF
+
+    # Reconnecting allows a new low SOC charging session
+    await coordinator.switch_ev_connected_update(False)
+    await coordinator.switch_ev_connected_update(True)
+    await coordinator.update_sensors()
+    await hass.async_block_till_done()
+    assert coordinator.low_soc_charging_state == STATE_ON
+    assert coordinator.auto_charging_state == STATE_ON
+
     # Unsubscribe to listeners
     coordinator.unsubscribe_listeners()

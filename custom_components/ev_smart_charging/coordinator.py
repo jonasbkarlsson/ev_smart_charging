@@ -221,6 +221,8 @@ class EVSmartChargingCoordinator:
         self.auto_charging_state = STATE_OFF
         self.low_price_charging_state = STATE_OFF
         self.low_soc_charging_state = STATE_OFF
+        # Only one low SOC charging session per EV connection
+        self.low_soc_charging_session_done = False
 
         # Update state once per quarter.
         self.listeners.append(
@@ -345,10 +347,12 @@ class EVSmartChargingCoordinator:
             else:
                 self.low_price_charging_state = STATE_OFF
 
+            low_soc_charging_was_on = self.low_soc_charging_state == STATE_ON
             if (
                 self.switch_active is True
                 and self.switch_ev_connected is True
                 and self.switch_low_soc_charging is True
+                and not self.low_soc_charging_session_done
                 and self.ev_soc is not None
                 and self.ev_soc < self.low_soc_charging
             ):
@@ -365,6 +369,14 @@ class EVSmartChargingCoordinator:
                 turn_on_charging = False
                 self.low_price_charging_state = STATE_OFF
                 self.low_soc_charging_state = STATE_OFF
+
+            # The low SOC charging session has ended while still connected
+            if (
+                low_soc_charging_was_on
+                and self.low_soc_charging_state == STATE_OFF
+                and self.switch_ev_connected is True
+            ):
+                self.low_soc_charging_session_done = True
 
             time_now = dt.now()
             current_value = self.auto_charging_state == STATE_ON
@@ -640,6 +652,8 @@ class EVSmartChargingCoordinator:
         """Handle the EV Connected switch"""
         self.switch_ev_connected = state
         _LOGGER.debug("switch_ev_connected_update = %s", state)
+        # A new connection allows one new low SOC charging session
+        self.low_soc_charging_session_done = False
         if state:
             # Clear schedule when connected to charger
             self.scheduler.set_empty_schedule()
