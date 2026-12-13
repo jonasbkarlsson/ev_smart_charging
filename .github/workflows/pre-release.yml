@@ -6,7 +6,8 @@ on:
 jobs:
   tests:
     name: Run pre-release tests
-    runs-on: "ubuntu-latest"
+    runs-on: "ubuntu-24.04"
+#    runs-on: "ubuntu-latest"
     strategy:
       matrix:
         python-version: ["3.11", "3.12", "3.13", "3.14"]
