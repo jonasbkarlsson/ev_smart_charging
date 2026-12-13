@@ -4,6 +4,9 @@
 {
 	"name": "EV Smart Charging",
 	"image": "mcr.microsoft.com/devcontainers/python:3.14",
+	"features": {
+		"ghcr.io/devcontainers/features/github-cli:1": {}
+	},
 	"postCreateCommand": "scripts/setup",
 	"forwardPorts": [
 		8123
@@ -18,14 +21,16 @@
 				"ms-python.vscode-pylance",
 				"donjayamanne.githistory",
 				"ms-python.pylint",
-				"ms-python.black-formatter"
+				"ms-python.black-formatter",
+				"anthropic.claude-code"
 			],
 			"settings": {
 				"files.eol": "\n",
 				"editor.tabSize": 4,
-				"python.pythonPath": "/usr/bin/python3",
+				"python.defaultInterpreterPath": "/usr/local/bin/python",
 				"python.analysis.autoSearchPaths": false,
 				"editor.defaultFormatter": "ms-python.black-formatter",
+				"black-formatter.importStrategy": "fromEnvironment",
 				"editor.formatOnPaste": false,
 				"editor.formatOnSave": true,
 				"editor.formatOnType": true,
