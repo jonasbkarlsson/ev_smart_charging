@@ -82,6 +82,10 @@ CONF_GRID_USAGE_SENSOR = "grid_usage_sensor"
 CONF_GRID_VOLTAGE = "grid_voltage"
 CONF_CHARGING_STATE_ENTITY = "charging_state_entity"
 
+# After a low SOC charging session, the SOC must drop this many percentage points
+# below the low SOC charging level before another session is started.
+LOW_SOC_CHARGING_HYSTERESIS = 2
+
 QUARTERS = [
     "None",
     "00:00",
