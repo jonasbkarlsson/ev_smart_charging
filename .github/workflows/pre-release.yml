@@ -6,18 +6,23 @@ on:
 jobs:
   tests:
     name: Run pre-release tests
-    runs-on: "ubuntu-latest"
+    runs-on: ${{ matrix.os }}
     strategy:
+      fail-fast: false
       matrix:
         python-version: ["3.11", "3.12", "3.13", "3.14"]
         include:
           - python-version: "3.11"
+            os: "ubuntu-24.04"
             pytest_all_ha_versions: "pytest_all_ha_versions_python311"
           - python-version: "3.12"
+            os: "ubuntu-26.04"
             pytest_all_ha_versions: "pytest_all_ha_versions_python312"
           - python-version: "3.13"
+            os: "ubuntu-26.04"
             pytest_all_ha_versions: "pytest_all_ha_versions_python313"
           - python-version: "3.14"
+            os: "ubuntu-26.04"
             pytest_all_ha_versions: "pytest_all_ha_versions_python314"
     steps:
       - name: Check out code from GitHub
