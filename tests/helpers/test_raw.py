@@ -12,6 +12,7 @@ from custom_components.ev_smart_charging.const import (
     PLATFORM_GENERIC,
     PLATFORM_GESPOT,
     PLATFORM_NORDPOOL,
+    PLATFORM_STROMLIGNING,
     PLATFORM_TGE,
 )
 
@@ -60,6 +61,17 @@ from custom_components.ev_smart_charging.const import (
             {"time": datetime(2023, 3, 6, 5, 0, tzinfo=timezone.utc), "price": 146.96},
             datetime(2023, 3, 6, 5, 0, tzinfo=timezone.utc),
             146.96,
+        ),
+        # PLATFORM_STROMLIGNING: start is datetime, value is "value"
+        (
+            PLATFORM_STROMLIGNING,
+            {
+                "value": 1.2345,
+                "start": datetime(2023, 3, 6, 6, 0, tzinfo=timezone.utc),
+                "end": datetime(2023, 3, 6, 7, 0, tzinfo=timezone.utc),
+            },
+            datetime(2023, 3, 6, 6, 0, tzinfo=timezone.utc),
+            1.2345,
         ),
     ],
 )

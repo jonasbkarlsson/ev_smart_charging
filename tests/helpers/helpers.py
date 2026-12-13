@@ -12,6 +12,7 @@ from custom_components.ev_smart_charging.const import (
     PLATFORM_GESPOT,
     PLATFORM_NORDPOOL,
     PLATFORM_OCPP,
+    PLATFORM_STROMLIGNING,
     PLATFORM_TESLA_FLEET,
     PLATFORM_TGE,
     PLATFORM_VW,
@@ -218,6 +219,59 @@ class MockPriceEntityTGE:
             {
                 "prices_today": new_raw_today,
                 "prices_tomorrow": new_raw_tomorrow,
+            },
+        )
+
+
+class MockPriceEntityStromligning:
+    """Mockup for price entity Stromligning"""
+
+    @staticmethod
+    def create(
+        hass: HomeAssistant, entity_registry: EntityRegistry, price: float = 123
+    ):
+        """Create a correct price entity"""
+        entity_registry.async_get_or_create(
+            domain=SENSOR,
+            platform=PLATFORM_STROMLIGNING,
+            unique_id="daily_prices_01kawz5n3rm2kx8jy1ptc5a3qz",
+            suggested_object_id="stromligning_daily_prices",
+        )
+        MockPriceEntityStromligning.set_state(hass, None, None, price)
+
+    @staticmethod
+    def set_state(
+        hass: HomeAssistant,
+        new_raw_today: list | None,
+        new_raw_tomorrow: list | None,
+        new_price: float | str | None = None,
+    ) -> None:
+        """Set state of MockPriceEntityStromligning"""
+
+        # Find current price
+        if new_price is None:
+            new_price = "unavailable"
+            price_format = PriceFormat(PLATFORM_STROMLIGNING)
+            if new_raw_today and (
+                price := Raw(new_raw_today, price_format).get_value(dt_util.now())
+            ):
+                new_price = price
+            if new_raw_tomorrow and (
+                price := Raw(new_raw_tomorrow, price_format).get_value(dt_util.now())
+            ):
+                new_price = price
+
+        # Set state
+        hass.states.async_set(
+            "sensor.stromligning_daily_prices",
+            f"{new_price}",
+            {
+                "today": [item["value"] for item in new_raw_today or []],
+                "tomorrow": [item["value"] for item in new_raw_tomorrow or []],
+                "raw_today": new_raw_today or [],
+                "raw_tomorrow": new_raw_tomorrow or [],
+                "tomorrow_valid": bool(new_raw_tomorrow),
+                "forecast_data": False,
             },
         )
 

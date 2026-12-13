@@ -27,6 +27,7 @@ from custom_components.ev_smart_charging.const import (
     Platform,
     PLATFORM_NORDPOOL,
     PLATFORM_OCPP,
+    PLATFORM_STROMLIGNING,
     PLATFORM_TESLA_FLEET,
     PLATFORM_VW,
     SENSOR,
@@ -47,6 +48,7 @@ from tests.helpers.helpers import (
     MockPriceEntityEnergiDataService,
     MockPriceEntityEntsoe,
     MockPriceEntityGeneric,
+    MockPriceEntityStromligning,
     MockPriceEntityTGE,
     MockSOCEntity,
     MockTargetSOCEntity,
@@ -363,6 +365,17 @@ async def test_find_entity(hass: HomeAssistant):
     # First create a couple of entities
     assert FindEntity.find_price_sensor(hass) == ""
 
+    assert FindEntity.find_stromligning_sensor(hass) == ""
+    entity_registry.async_get_or_create(
+        domain=SENSOR,
+        platform=PLATFORM_STROMLIGNING,
+        unique_id="daily_prices_ex_vat_01kawz5n3rm2kx8jy1ptc5a3qz",
+        suggested_object_id="stromligning_daily_prices_ex_vat",
+    )
+    assert FindEntity.find_stromligning_sensor(hass) == ""
+    MockPriceEntityStromligning.create(hass, entity_registry)
+    assert FindEntity.find_price_sensor(hass) == "sensor.stromligning_daily_prices"
+
     assert FindEntity.find_entsoe_sensor(hass) == ""
     MockPriceEntityEntsoe.create(hass, entity_registry)
     assert FindEntity.find_price_sensor(hass).startswith("sensor.entsoe")
@@ -394,6 +407,7 @@ async def test_find_entity(hass: HomeAssistant):
     assert FindEntity.find_nordpool_sensor(hass) != ""
     assert FindEntity.find_energidataservice_sensor(hass) != ""
     assert FindEntity.find_entsoe_sensor(hass) != ""
+    assert FindEntity.find_stromligning_sensor(hass) != ""
     assert FindEntity.find_vw_soc_sensor(hass) != ""
     assert FindEntity.find_vw_target_soc_sensor(hass) != ""
     assert FindEntity.find_ocpp_device(hass) != ""
