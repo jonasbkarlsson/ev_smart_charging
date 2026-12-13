@@ -16,7 +16,10 @@ from custom_components.ev_smart_charging import async_setup_entry
 from custom_components.ev_smart_charging.coordinator import (
     EVSmartChargingCoordinator,
 )
-from custom_components.ev_smart_charging.const import DOMAIN
+from custom_components.ev_smart_charging.const import (
+    DOMAIN,
+    LOW_SOC_CHARGING_HYSTERESIS,
+)
 
 from tests.helpers.helpers import (
     MockChargerEntity,
@@ -134,13 +137,29 @@ async def test_coordinator_low_soc_charging1(
     assert coordinator.auto_charging_state == STATE_OFF
     assert coordinator.sensor.state == STATE_OFF
 
-    # SOC drops below the level again while still connected: no new session
-    MockSOCEntity.set_state(hass, "15")
+    # SOC drops below the level, but not below level - hysteresis: no new session
+    MockSOCEntity.set_state(hass, str(coordinator.low_soc_charging - 1))
     await coordinator.update_sensors()
     await hass.async_block_till_done()
     assert coordinator.low_soc_charging_state == STATE_OFF
     assert coordinator.auto_charging_state == STATE_OFF
     assert coordinator.sensor.state == STATE_OFF
+
+    # SOC drops below level - hysteresis: a new session is started
+    MockSOCEntity.set_state(
+        hass, str(coordinator.low_soc_charging - LOW_SOC_CHARGING_HYSTERESIS - 1)
+    )
+    await coordinator.update_sensors()
+    await hass.async_block_till_done()
+    assert coordinator.low_soc_charging_state == STATE_ON
+    assert coordinator.auto_charging_state == STATE_ON
+
+    # SOC rises above the level: session ends
+    MockSOCEntity.set_state(hass, str(coordinator.low_soc_charging))
+    await coordinator.update_sensors()
+    await hass.async_block_till_done()
+    assert coordinator.low_soc_charging_state == STATE_OFF
+    MockSOCEntity.set_state(hass, "15")
 
     # Reconnecting allows a new low SOC charging session
     await coordinator.switch_ev_connected_update(False)

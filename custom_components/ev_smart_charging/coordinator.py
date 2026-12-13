@@ -61,6 +61,7 @@ from .const import (
     CONF_EV_CONTROLLED,
     CONF_LOW_PRICE_CHARGING_LEVEL,
     CONF_LOW_SOC_CHARGING_LEVEL,
+    LOW_SOC_CHARGING_HYSTERESIS,
     CONF_MAX_PRICE,
     CONF_MIN_SOC,
     CONF_OPPORTUNISTIC_LEVEL,
@@ -221,7 +222,7 @@ class EVSmartChargingCoordinator:
         self.auto_charging_state = STATE_OFF
         self.low_price_charging_state = STATE_OFF
         self.low_soc_charging_state = STATE_OFF
-        # Only one low SOC charging session per EV connection
+        # After a low SOC charging session, a new one requires a larger SOC drop
         self.low_soc_charging_session_done = False
 
         # Update state once per quarter.
@@ -348,13 +349,16 @@ class EVSmartChargingCoordinator:
                 self.low_price_charging_state = STATE_OFF
 
             low_soc_charging_was_on = self.low_soc_charging_state == STATE_ON
+            # After a session, require the SOC to drop further (hysteresis)
+            low_soc_threshold = self.low_soc_charging
+            if self.low_soc_charging_session_done:
+                low_soc_threshold -= LOW_SOC_CHARGING_HYSTERESIS
             if (
                 self.switch_active is True
                 and self.switch_ev_connected is True
                 and self.switch_low_soc_charging is True
-                and not self.low_soc_charging_session_done
                 and self.ev_soc is not None
-                and self.ev_soc < self.low_soc_charging
+                and self.ev_soc < low_soc_threshold
             ):
                 turn_on_charging = True
                 self.low_soc_charging_state = STATE_ON
