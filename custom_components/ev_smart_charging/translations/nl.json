@@ -112,7 +112,8 @@
             "opportunistic_charging": { "name": "Opportunistisch opladen" },
             "opportunistic_type2_charging": { "name": "Opportunistisch type 2 opladen" },
             "low_price_charging": { "name": "Lage prijs opladen" },
-            "low_soc_charging": { "name": "Lage SOC opladen" }
+            "low_soc_charging": { "name": "Lage SOC opladen" },
+            "power_sharing": { "name": "Vermogen delen met andere laders" }
         }
     }
 }
