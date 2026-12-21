@@ -1,0 +1,178 @@
+{
+    "config": {
+        "step": {
+            "user": {
+                "description": "Konfiguration von Name und externen Entitäten.",
+                "data": {
+                    "device_name": "Name",
+                    "price_sensor": "Strompreis-Sensor",
+                    "ev_soc_sensor": "Entität für den Ladezustand (SOC) des Elektrofahrzeugs",
+                    "ev_target_soc_sensor": "Entität für den Ziel-Ladezustand des Elektrofahrzeugs (einzelnes Leerzeichen zum Entfernen)",
+                    "charger_entity": "Entität zur Steuerung der Ladestation (einzelnes Leerzeichen zum Entfernen)",
+                    "charging_state_entity": "Entität für den Ladestatus (einzelnes Leerzeichen zum Entfernen)",
+                    "ev_controlled": "Eine Fahrzeugintegration steuert Start/Stopp des Ladevorgangs"
+                }
+            }
+        },
+        "error": {
+            "price_not_found": "Strompreis-Sensor nicht gefunden.",
+            "price_not_sensor": "Die Strompreis-Entität ist kein Sensor.",
+            "sensor_is_not_price": "Der Strompreis-Sensor hat nicht die benötigten Attribute.",
+            "ev_soc_not_found": "SOC-Entität des Elektrofahrzeugs nicht gefunden.",
+            "ev_soc_invalid_data": "Die SOC-Entität liefert ungültige Daten.",
+            "ev_target_soc_not_found": "Ziel-SOC-Entität des Elektrofahrzeugs nicht gefunden.",
+            "ev_target_soc_invalid_data": "Die Ziel-SOC-Entität liefert ungültige Daten.",
+            "charger_control_switch_not_found": "Steuerentität der Ladestation nicht gefunden.",
+            "charger_control_switch_not_switch": "Die Steuerentität der Ladestation ist weder ein Schalter noch ein Eingabe-Boolean.",
+            "charging_state_entity_not_found": "Ladestatus-Entität nicht gefunden."
+        }
+    },
+    "options": {
+        "step": {
+            "init": {
+                "description": "Konfiguration externer Entitäten.",
+                "data": {
+                    "price_sensor": "Strompreis-Sensor",
+                    "ev_soc_sensor": "Entität für den Ladezustand (SOC) des Elektrofahrzeugs",
+                    "ev_target_soc_sensor": "Entität für den Ziel-Ladezustand des Elektrofahrzeugs (einzelnes Leerzeichen zum Entfernen)",
+                    "charger_entity": "Entität zur Steuerung der Ladestation (einzelnes Leerzeichen zum Entfernen)",
+                    "charging_state_entity": "Entität für den Ladestatus (einzelnes Leerzeichen zum Entfernen)",
+                    "ev_controlled": "Eine Fahrzeugintegration steuert Start/Stopp des Ladevorgangs"
+                }
+            }
+        },
+        "error": {
+            "price_not_found": "Strompreis-Sensor nicht gefunden.",
+            "price_not_sensor": "Die Strompreis-Entität ist kein Sensor.",
+            "sensor_is_not_price": "Der Strompreis-Sensor hat nicht die benötigten Attribute.",
+            "ev_soc_not_found": "SOC-Entität des Elektrofahrzeugs nicht gefunden.",
+            "ev_soc_invalid_data": "Die SOC-Entität liefert ungültige Daten.",
+            "ev_target_soc_not_found": "Ziel-SOC-Entität des Elektrofahrzeugs nicht gefunden.",
+            "ev_target_soc_invalid_data": "Die Ziel-SOC-Entität liefert ungültige Daten.",
+            "charger_control_switch_not_found": "Steuerentität der Ladestation nicht gefunden.",
+            "charger_control_switch_not_switch": "Die Steuerentität der Ladestation ist weder ein Schalter noch ein Eingabe-Boolean.",
+            "charging_state_entity_not_found": "Ladestatus-Entität nicht gefunden."
+        }
+    },
+    "entity": {
+        "button": {
+            "manually_start_charging": {
+                "name": "Laden manuell starten"
+            },
+            "manually_stop_charging": {
+                "name": "Laden manuell stoppen"
+            }
+        },
+        "number": {
+            "charging_speed": {
+                "name": "Ladegeschwindigkeit"
+            },
+            "electricity_price_limit": {
+                "name": "Strompreisgrenze"
+            },
+            "opportunistic_level": {
+                "name": "Opportunistische Stufe"
+            },
+            "opportunistic_type2_level": {
+                "name": "Opportunistische Stufe Typ 2"
+            },
+            "low_price_charging_level": {
+                "name": "Ladestufe bei niedrigem Preis"
+            },
+            "low_soc_charging_level": {
+                "name": "Ladestufe bei niedrigem SOC"
+            },
+            "minimum_ev_soc": {
+                "name": "Minimaler SOC des Elektrofahrzeugs"
+            }
+        },
+        "select": {
+            "charge_start_time": {
+                "name": "Ladebeginn"
+            },
+            "charge_completion_time": {
+                "name": "Ladeende"
+            }
+        },
+        "sensor": {
+            "charging": {
+                "name": "Lädt",
+                "state_attributes": {
+                    "current_price": {
+                        "name": "Aktueller Preis"
+                    },
+                    "ev_soc": {
+                        "name": "SOC des Elektrofahrzeugs"
+                    },
+                    "ev_target_soc": {
+                        "name": "Ziel-SOC des Elektrofahrzeugs"
+                    },
+                    "charging_is_planned": {
+                        "name": "Laden ist geplant"
+                    },
+                    "charging_start_time": {
+                        "name": "Ladebeginn"
+                    },
+                    "charging_stop_time": {
+                        "name": "Ladeende"
+                    },
+                    "charging_number_of_hours": {
+                        "name": "Anzahl der Ladestunden"
+                    },
+                    "opportunistic": {
+                        "name": "Opportunistisch"
+                    },
+                    "raw_two_days": {
+                        "name": "Rohdaten für zwei Tage"
+                    },
+                    "charging_schedule": {
+                        "name": "Ladeplan"
+                    }
+                }
+            },
+            "status": {
+                "name": "Status",
+                "state": {
+                    "waiting_for_new_prices": "Warten auf neue Preise",
+                    "no_charging_planned": "Kein Laden geplant",
+                    "waiting_for_charging_to_begin": "Warten auf den Ladebeginn",
+                    "charging": "Lädt",
+                    "keeping_charger_on": "Ladestation bleibt eingeschaltet",
+                    "disconnected": "Getrennt",
+                    "smart_charging_not_active": "Intelligentes Laden nicht aktiv",
+                    "low_price_charging": "Laden bei niedrigem Preis",
+                    "low_soc_charging": "Laden bei niedrigem SOC"
+                }
+            }
+        },
+        "switch": {
+            "smart_charging_activated": {
+                "name": "Intelligentes Laden aktiviert"
+            },
+            "apply_price_limit": {
+                "name": "Preisgrenze anwenden"
+            },
+            "continuous_charging_preferred": {
+                "name": "Durchgehendes Laden bevorzugt"
+            },
+            "ev_connected": {
+                "name": "Elektrofahrzeug verbunden"
+            },
+            "keep_charger_on": {
+                "name": "Ladestation eingeschaltet lassen"
+            },
+            "opportunistic_charging": {
+                "name": "Opportunistisches Laden"
+            },
+            "opportunistic_type2_charging": {
+                "name": "Opportunistisches Laden Typ 2"
+            },
+            "low_price_charging": {
+                "name": "Laden bei niedrigem Preis"
+            },
+            "low_soc_charging": {
+                "name": "Laden bei niedrigem SOC"
+            }
+        }
+    }
+}
