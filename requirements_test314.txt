@@ -1,1 +1,4 @@
-pytest-homeassistant-custom-component==0.13.340
+pytest-homeassistant==2026.12.3
+pytest-cov
+pytest-timeout
+habluetooth<=9.0.0
