@@ -152,6 +152,9 @@ async def test_coordinator_shared_power(
     assert coordinator1.scheduler.get_charging_number_of_quarters() == 8
     assert coordinator2.scheduler.get_charging_number_of_quarters() == 8
 
+    coordinator1.unsubscribe_listeners()
+    coordinator2.unsubscribe_listeners()
+
 
 # pylint: disable=unused-argument
 async def test_coordinator_shared_power_depth(
@@ -179,3 +182,6 @@ async def test_coordinator_shared_power_depth(
     assert len(coordinator1.shared_power_quarters) == 8
     assert coordinator2.shared_power_quarters == set()
     assert coordinator2.scheduler.get_charging_number_of_quarters() == 8
+
+    coordinator1.unsubscribe_listeners()
+    coordinator2.unsubscribe_listeners()
