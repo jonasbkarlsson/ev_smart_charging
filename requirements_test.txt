@@ -1,2 +1,3 @@
-pytest-homeassistant==2026.11.3
+pytest-homeassistant==2026.12.3
 pytest-cov
+habluetooth<=9.0.0

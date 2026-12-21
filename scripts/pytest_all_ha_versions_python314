@@ -61,5 +61,5 @@ pip3 uninstall -yqq pytest-homeassistant-custom-component
 pip3 install -qq homeassistant==2026.11.3 pytest-homeassistant==2026.11.3
 run_next_test "auto"
 
-pip3 install -qq homeassistant==2026.12.2 pytest-homeassistant==2026.12.2
+pip3 install -qq homeassistant==2026.12.3 pytest-homeassistant==2026.12.3
 run_next_test "auto"
