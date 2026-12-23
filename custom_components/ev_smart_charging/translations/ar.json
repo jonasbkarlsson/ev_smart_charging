@@ -23,7 +23,7 @@
             "ev_target_soc_not_found": "لم يتم العثور على كيان نسبة الشحن المستهدفة للسيارة الكهربائية.",
             "ev_target_soc_invalid_data": "كيان نسبة الشحن المستهدفة يعطي بيانات غير صالحة.",
             "charger_control_switch_not_found": "لم يتم العثور على كيان التحكم بالشاحن.",
-            "charger_control_switch_not_switch": "كيان التحكم بالشاحن ليس مفتاحًا ولا input boolean.",
+            "charger_control_switch_not_switch": "كيان التحكم بالشاحن ليس مفتاحًا ولا مدخلًا بولينيًا (input_boolean).",
             "charging_state_entity_not_found": "لم يتم العثور على كيان حالة الشحن."
         }
     },
@@ -50,7 +50,7 @@
             "ev_target_soc_not_found": "لم يتم العثور على كيان نسبة الشحن المستهدفة للسيارة الكهربائية.",
             "ev_target_soc_invalid_data": "كيان نسبة الشحن المستهدفة يعطي بيانات غير صالحة.",
             "charger_control_switch_not_found": "لم يتم العثور على كيان التحكم بالشاحن.",
-            "charger_control_switch_not_switch": "كيان التحكم بالشاحن ليس مفتاحًا ولا input boolean.",
+            "charger_control_switch_not_switch": "كيان التحكم بالشاحن ليس مفتاحًا ولا مدخلًا بولينيًا (input_boolean).",
             "charging_state_entity_not_found": "لم يتم العثور على كيان حالة الشحن."
         }
     },
@@ -96,7 +96,7 @@
         },
         "sensor": {
             "charging": {
-                "name": "قيد الشحن",
+                "name": "الشحن",
                 "state_attributes": {
                     "current_price": {
                         "name": "السعر الحالي"
@@ -120,7 +120,7 @@
                         "name": "عدد ساعات الشحن"
                     },
                     "opportunistic": {
-                        "name": "حسب الفرص"
+                        "name": "الشحن حسب الفرص"
                     },
                     "raw_two_days": {
                         "name": "البيانات الخام ليومين"
@@ -147,7 +147,7 @@
         },
         "switch": {
             "smart_charging_activated": {
-                "name": "تم تفعيل الشحن الذكي"
+                "name": "تفعيل الشحن الذكي"
             },
             "apply_price_limit": {
                 "name": "تطبيق حد السعر"
