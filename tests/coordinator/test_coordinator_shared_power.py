@@ -116,6 +116,8 @@ async def test_coordinator_shared_power(
         coordinator1.sensor.extra_state_attributes["charging_speed_schedule"]
         == coordinator1.sensor.charging_speed_schedule
     )
+    # Too large to be stored by the recorder.
+    assert "charging_speed_schedule" in coordinator1.sensor._unrecorded_attributes
 
     # A new update does not change anything.
     await coordinator1.update_sensors()
