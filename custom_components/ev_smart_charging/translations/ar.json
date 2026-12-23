@@ -1,0 +1,178 @@
+{
+    "config": {
+        "step": {
+            "user": {
+                "description": "إعداد الاسم والكيانات الخارجية.",
+                "data": {
+                    "device_name": "الاسم",
+                    "price_sensor": "مستشعر سعر الكهرباء",
+                    "ev_soc_sensor": "كيان نسبة شحن السيارة الكهربائية (SOC)",
+                    "ev_target_soc_sensor": "كيان نسبة الشحن المستهدفة للسيارة الكهربائية (أدخل مسافة واحدة للإزالة)",
+                    "charger_entity": "كيان التحكم بالشاحن (أدخل مسافة واحدة للإزالة)",
+                    "charging_state_entity": "كيان حالة الشحن (أدخل مسافة واحدة للإزالة)",
+                    "ev_controlled": "سيتحكم تكامل السيارة الكهربائية في بدء الشحن وإيقافه"
+                }
+            }
+        },
+        "error": {
+            "price_not_found": "لم يتم العثور على مستشعر سعر الكهرباء.",
+            "price_not_sensor": "كيان سعر الكهرباء ليس مستشعرًا.",
+            "sensor_is_not_price": "مستشعر سعر الكهرباء لا يحتوي على السمات المطلوبة.",
+            "ev_soc_not_found": "لم يتم العثور على كيان نسبة شحن السيارة الكهربائية.",
+            "ev_soc_invalid_data": "كيان نسبة الشحن يعطي بيانات غير صالحة.",
+            "ev_target_soc_not_found": "لم يتم العثور على كيان نسبة الشحن المستهدفة للسيارة الكهربائية.",
+            "ev_target_soc_invalid_data": "كيان نسبة الشحن المستهدفة يعطي بيانات غير صالحة.",
+            "charger_control_switch_not_found": "لم يتم العثور على كيان التحكم بالشاحن.",
+            "charger_control_switch_not_switch": "كيان التحكم بالشاحن ليس مفتاحًا ولا مدخلًا بولينيًا (input_boolean).",
+            "charging_state_entity_not_found": "لم يتم العثور على كيان حالة الشحن."
+        }
+    },
+    "options": {
+        "step": {
+            "init": {
+                "description": "إعداد الكيانات الخارجية.",
+                "data": {
+                    "price_sensor": "مستشعر سعر الكهرباء",
+                    "ev_soc_sensor": "كيان نسبة شحن السيارة الكهربائية (SOC)",
+                    "ev_target_soc_sensor": "كيان نسبة الشحن المستهدفة للسيارة الكهربائية (أدخل مسافة واحدة للإزالة)",
+                    "charger_entity": "كيان التحكم بالشاحن (أدخل مسافة واحدة للإزالة)",
+                    "charging_state_entity": "كيان حالة الشحن (أدخل مسافة واحدة للإزالة)",
+                    "ev_controlled": "سيتحكم تكامل السيارة الكهربائية في بدء الشحن وإيقافه"
+                }
+            }
+        },
+        "error": {
+            "price_not_found": "لم يتم العثور على مستشعر سعر الكهرباء.",
+            "price_not_sensor": "كيان سعر الكهرباء ليس مستشعرًا.",
+            "sensor_is_not_price": "مستشعر سعر الكهرباء لا يحتوي على السمات المطلوبة.",
+            "ev_soc_not_found": "لم يتم العثور على كيان نسبة شحن السيارة الكهربائية.",
+            "ev_soc_invalid_data": "كيان نسبة الشحن يعطي بيانات غير صالحة.",
+            "ev_target_soc_not_found": "لم يتم العثور على كيان نسبة الشحن المستهدفة للسيارة الكهربائية.",
+            "ev_target_soc_invalid_data": "كيان نسبة الشحن المستهدفة يعطي بيانات غير صالحة.",
+            "charger_control_switch_not_found": "لم يتم العثور على كيان التحكم بالشاحن.",
+            "charger_control_switch_not_switch": "كيان التحكم بالشاحن ليس مفتاحًا ولا مدخلًا بولينيًا (input_boolean).",
+            "charging_state_entity_not_found": "لم يتم العثور على كيان حالة الشحن."
+        }
+    },
+    "entity": {
+        "button": {
+            "manually_start_charging": {
+                "name": "بدء الشحن يدويًا"
+            },
+            "manually_stop_charging": {
+                "name": "إيقاف الشحن يدويًا"
+            }
+        },
+        "number": {
+            "charging_speed": {
+                "name": "سرعة الشحن"
+            },
+            "electricity_price_limit": {
+                "name": "حد سعر الكهرباء"
+            },
+            "opportunistic_level": {
+                "name": "مستوى الشحن حسب الفرص"
+            },
+            "opportunistic_type2_level": {
+                "name": "مستوى الشحن حسب الفرص (النوع 2)"
+            },
+            "low_price_charging_level": {
+                "name": "مستوى الشحن عند انخفاض السعر"
+            },
+            "low_soc_charging_level": {
+                "name": "مستوى الشحن عند انخفاض نسبة الشحن"
+            },
+            "minimum_ev_soc": {
+                "name": "الحد الأدنى لنسبة شحن السيارة الكهربائية"
+            }
+        },
+        "select": {
+            "charge_start_time": {
+                "name": "وقت بدء الشحن"
+            },
+            "charge_completion_time": {
+                "name": "وقت اكتمال الشحن"
+            }
+        },
+        "sensor": {
+            "charging": {
+                "name": "الشحن",
+                "state_attributes": {
+                    "current_price": {
+                        "name": "السعر الحالي"
+                    },
+                    "ev_soc": {
+                        "name": "نسبة شحن السيارة الكهربائية"
+                    },
+                    "ev_target_soc": {
+                        "name": "نسبة الشحن المستهدفة للسيارة الكهربائية"
+                    },
+                    "charging_is_planned": {
+                        "name": "الشحن مخطَّط له"
+                    },
+                    "charging_start_time": {
+                        "name": "وقت بدء الشحن"
+                    },
+                    "charging_stop_time": {
+                        "name": "وقت إيقاف الشحن"
+                    },
+                    "charging_number_of_hours": {
+                        "name": "عدد ساعات الشحن"
+                    },
+                    "opportunistic": {
+                        "name": "الشحن حسب الفرص"
+                    },
+                    "raw_two_days": {
+                        "name": "البيانات الخام ليومين"
+                    },
+                    "charging_schedule": {
+                        "name": "جدول الشحن"
+                    }
+                }
+            },
+            "status": {
+                "name": "الحالة",
+                "state": {
+                    "waiting_for_new_prices": "في انتظار أسعار جديدة",
+                    "no_charging_planned": "لا يوجد شحن مخطَّط له",
+                    "waiting_for_charging_to_begin": "في انتظار بدء الشحن",
+                    "charging": "قيد الشحن",
+                    "keeping_charger_on": "إبقاء الشاحن قيد التشغيل",
+                    "disconnected": "غير متصل",
+                    "smart_charging_not_active": "الشحن الذكي غير نشط",
+                    "low_price_charging": "الشحن عند انخفاض السعر",
+                    "low_soc_charging": "الشحن عند انخفاض نسبة الشحن"
+                }
+            }
+        },
+        "switch": {
+            "smart_charging_activated": {
+                "name": "تفعيل الشحن الذكي"
+            },
+            "apply_price_limit": {
+                "name": "تطبيق حد السعر"
+            },
+            "continuous_charging_preferred": {
+                "name": "تفضيل الشحن المتواصل"
+            },
+            "ev_connected": {
+                "name": "السيارة الكهربائية متصلة"
+            },
+            "keep_charger_on": {
+                "name": "إبقاء الشاحن قيد التشغيل"
+            },
+            "opportunistic_charging": {
+                "name": "الشحن حسب الفرص"
+            },
+            "opportunistic_type2_charging": {
+                "name": "الشحن حسب الفرص (النوع 2)"
+            },
+            "low_price_charging": {
+                "name": "الشحن عند انخفاض السعر"
+            },
+            "low_soc_charging": {
+                "name": "الشحن عند انخفاض نسبة الشحن"
+            }
+        }
+    }
+}
