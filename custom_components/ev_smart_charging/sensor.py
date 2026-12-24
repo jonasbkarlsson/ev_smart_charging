@@ -45,7 +45,9 @@ class EVSmartChargingSensorCharging(EVSmartChargingSensor):
 
     _entity_key = ENTITY_KEY_CHARGING_SENSOR
 
-    _unrecorded_attributes = frozenset(["raw_two_days", "charging_schedule"])
+    _unrecorded_attributes = frozenset(
+        ["raw_two_days", "charging_schedule", "charging_speed_schedule"]
+    )
 
     def __init__(self, entry):
         _LOGGER.debug("EVSmartChargingSensor.__init__()")
@@ -60,6 +62,7 @@ class EVSmartChargingSensorCharging(EVSmartChargingSensor):
         self._ev_target_soc = None
         self._raw_two_days = None
         self._charging_schedule = None
+        self._charging_speed_schedule = None
 
         self._charging_is_planned = False
         self._charging_start_time = None
@@ -86,6 +89,7 @@ class EVSmartChargingSensorCharging(EVSmartChargingSensor):
             "opportunistic": self._opportunistic,
             "raw_two_days": self._raw_two_days,
             "charging_schedule": self._charging_schedule,
+            "charging_speed_schedule": self._charging_speed_schedule,
         }
 
     @property
@@ -136,6 +140,16 @@ class EVSmartChargingSensorCharging(EVSmartChargingSensor):
     @charging_schedule.setter
     def charging_schedule(self, new_value):
         self._charging_schedule = new_value
+        self.update_ha_state()
+
+    @property
+    def charging_speed_schedule(self):
+        """Getter for charging_speed_schedule."""
+        return self._charging_speed_schedule
+
+    @charging_speed_schedule.setter
+    def charging_speed_schedule(self, new_value):
+        self._charging_speed_schedule = new_value
         self.update_ha_state()
 
     @property
