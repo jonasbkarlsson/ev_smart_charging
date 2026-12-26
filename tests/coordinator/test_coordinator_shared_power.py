@@ -109,6 +109,10 @@ async def test_coordinator_shared_power(
     assert coordinator1.scheduler.get_charging_number_of_quarters() == 16
     assert coordinator2.scheduler.get_charging_number_of_quarters() == 16
     assert coordinator1.get_planned_quarters() == coordinator2.get_planned_quarters()
+    assert (
+        set(coordinator1.get_shared_quarters()) == coordinator1.get_planned_quarters()
+    )
+    assert len(coordinator1.get_shared_quarters()) == 16
     assert set(coordinator1.get_shared_quarters().values()) == {1}
     assert get_charging_speeds(coordinator1) == {3.0}
     assert get_charging_speeds(coordinator2) == {3.0}
@@ -130,6 +134,8 @@ async def test_coordinator_shared_power(
     await coordinator2.switch_ev_connected_update(False)
     await hass.async_block_till_done()
     assert coordinator2.get_planned_quarters() == set()
+    assert coordinator2.shared_power_quarters == set()
+    assert coordinator1.get_shared_quarters() == {}
     assert coordinator1.scheduler.get_charging_number_of_quarters() == 8
     assert get_charging_speeds(coordinator1) == {6.0}
 
@@ -142,6 +148,8 @@ async def test_coordinator_shared_power(
     # Smart charging is deactivated for the second charger.
     await coordinator2.switch_active_update(False)
     await hass.async_block_till_done()
+    assert coordinator2.shared_power_quarters == set()
+    assert coordinator1.get_shared_quarters() == {}
     assert coordinator1.scheduler.get_charging_number_of_quarters() == 8
     await coordinator2.switch_active_update(True)
     await hass.async_block_till_done()
@@ -156,6 +164,128 @@ async def test_coordinator_shared_power(
 
     coordinator1.unsubscribe_listeners()
     coordinator2.unsubscribe_listeners()
+
+
+# pylint: disable=unused-argument
+async def test_coordinator_shared_power_three_chargers(
+    hass: HomeAssistant, skip_service_calls, set_cet_timezone, freezer
+):
+    """Test three chargers sharing power."""
+
+    freezer.move_to("2022-09-30T14:00:00+02:00")
+
+    entity_registry: EntityRegistry = async_entity_registry_get(hass)
+    MockSOCEntity.create(hass, entity_registry, "50")
+    MockTargetSOCEntity.create(hass, entity_registry, "62")
+    MockPriceEntity.create(hass, entity_registry, 123)
+    MockChargerEntity.create(hass, entity_registry, STATE_OFF)
+    MockPriceEntity.set_state(hass, PRICE_20220930, PRICE_20221001)
+
+    coordinator1 = await setup_coordinator(hass, "test1")
+    coordinator2 = await setup_coordinator(hass, "test2")
+    coordinator3 = await setup_coordinator(hass, "test3")
+
+    # All three chargers with shared power. Each gets a third of the speed,
+    # so three times the time is needed.
+    await coordinator1.switch_shared_power_update(True)
+    await coordinator2.switch_shared_power_update(True)
+    await coordinator3.switch_shared_power_update(True)
+    await hass.async_block_till_done()
+
+    planned_quarters = coordinator1.get_planned_quarters()
+    assert len(planned_quarters) == 24
+    assert planned_quarters == coordinator2.get_planned_quarters()
+    assert planned_quarters == coordinator3.get_planned_quarters()
+    for coordinator in [coordinator1, coordinator2, coordinator3]:
+        assert coordinator.scheduler.get_charging_number_of_quarters() == 24
+        assert set(coordinator.get_shared_quarters()) == planned_quarters
+        assert set(coordinator.get_shared_quarters().values()) == {2}
+        assert get_charging_speeds(coordinator) == {2.0}
+
+    # One charger stops sharing power. The other two get half the speed.
+    await coordinator3.switch_shared_power_update(False)
+    await hass.async_block_till_done()
+    assert coordinator1.scheduler.get_charging_number_of_quarters() == 16
+    assert coordinator2.scheduler.get_charging_number_of_quarters() == 16
+    assert get_charging_speeds(coordinator1) == {3.0}
+    assert get_charging_speeds(coordinator2) == {3.0}
+    assert coordinator3.scheduler.get_charging_number_of_quarters() == 8
+    assert get_charging_speeds(coordinator3) == {6.0}
+
+    coordinator1.unsubscribe_listeners()
+    coordinator2.unsubscribe_listeners()
+    coordinator3.unsubscribe_listeners()
+
+
+# pylint: disable=unused-argument
+async def test_coordinator_shared_power_price_limit(
+    hass: HomeAssistant, skip_service_calls, set_cet_timezone, freezer
+):
+    """Test that a price limit reduces the planned quarters when sharing power."""
+
+    freezer.move_to("2022-09-30T14:00:00+02:00")
+
+    entity_registry: EntityRegistry = async_entity_registry_get(hass)
+    MockSOCEntity.create(hass, entity_registry, "50")
+    MockTargetSOCEntity.create(hass, entity_registry, "62")
+    MockPriceEntity.create(hass, entity_registry, 123)
+    MockChargerEntity.create(hass, entity_registry, STATE_OFF)
+    MockPriceEntity.set_state(hass, PRICE_20220930, PRICE_20221001)
+
+    coordinator1 = await setup_coordinator(hass, "test1")
+    coordinator2 = await setup_coordinator(hass, "test2")
+
+    await coordinator1.switch_shared_power_update(True)
+    await coordinator2.switch_shared_power_update(True)
+    await hass.async_block_till_done()
+    assert coordinator1.scheduler.get_charging_number_of_quarters() == 16
+    assert coordinator2.scheduler.get_charging_number_of_quarters() == 16
+    assert len(coordinator1.get_planned_quarters()) == 16
+
+    # The 16 planned quarters have prices 17.63, 18.03, 19.05 and 24.20.
+    # A price limit of 20 removes the 4 quarters with price 24.20.
+    coordinator1.max_price = 20.0
+    await coordinator1.switch_apply_limit_update(True)
+    await hass.async_block_till_done()
+    assert coordinator1.scheduler.get_charging_number_of_quarters() == 12
+    assert len(coordinator1.get_planned_quarters()) == 12
+    # The second charger does not use a price limit. It still plans the 12
+    # shared quarters, plus 2 quarters at full speed to reach the target SOC.
+    assert coordinator2.scheduler.get_charging_number_of_quarters() == 14
+    assert len(coordinator2.get_planned_quarters()) == 14
+    assert get_charging_speeds(coordinator1) == {3.0}
+    assert get_charging_speeds(coordinator2) == {3.0, 6.0}
+    assert coordinator1.get_planned_quarters().issubset(
+        coordinator2.get_planned_quarters()
+    )
+
+    # Without the price limit, both chargers are back to 16 quarters.
+    await coordinator1.switch_apply_limit_update(False)
+    await hass.async_block_till_done()
+    assert coordinator1.scheduler.get_charging_number_of_quarters() == 16
+    assert coordinator2.scheduler.get_charging_number_of_quarters() == 16
+    assert get_charging_speeds(coordinator1) == {3.0}
+    assert get_charging_speeds(coordinator2) == {3.0}
+
+    coordinator1.unsubscribe_listeners()
+    coordinator2.unsubscribe_listeners()
+
+
+# pylint: disable=unused-argument
+async def test_coordinator_shared_power_no_schedule(
+    hass: HomeAssistant, skip_service_calls, set_cet_timezone, freezer
+):
+    """Test charging speed schedule when no charging schedule exists yet."""
+
+    config_entry = MockConfigEntry(
+        domain=DOMAIN, data=MOCK_CONFIG_LOW_PRICE_CHARGING, entry_id="test"
+    )
+    config_entry.add_to_hass(hass)
+    coordinator = EVSmartChargingCoordinator(hass, config_entry)
+
+    assert coordinator.get_charging_speed_schedule() is None
+
+    coordinator.unsubscribe_listeners()
 
 
 # pylint: disable=unused-argument

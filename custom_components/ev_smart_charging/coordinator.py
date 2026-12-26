@@ -122,6 +122,12 @@ class EVSmartChargingCoordinator:
         """Initialize."""
         self.hass = hass
         self.config_entry = config_entry
+
+        # Per-instance logger: the logger name contains the last 8 characters
+        # of entry_id, so debug output from different coordinators can be told
+        # apart in the log.
+        self._logger = logging.getLogger(f"{__name__}.{config_entry.entry_id[-8:]}")
+
         self.platforms = []
         self.listeners = []
         self.setup_timestamp = None
@@ -835,7 +841,7 @@ class EVSmartChargingCoordinator:
     async def switch_shared_power_update(self, state: bool):
         """Handle the shared power switch"""
         self.switch_shared_power = state
-        _LOGGER.debug("switch_shared_power_update = %s", state)
+        self._logger.debug("switch_shared_power_update = %s", state)
         await self.update_configuration()
 
     def get_shared_power_coordinators(self) -> list:
@@ -902,9 +908,12 @@ class EVSmartChargingCoordinator:
         planned_quarters = self.get_planned_quarters()
         if planned_quarters == self.shared_power_quarters:
             return
+        self._logger.debug("depth = %s", depth)
+        self._logger.debug("old set length = %s", len(self.shared_power_quarters))
+        self._logger.debug("new set length = %s", len(planned_quarters))
         self.shared_power_quarters = planned_quarters
         if depth >= SHARED_POWER_MAX_UPDATE_DEPTH:
-            _LOGGER.debug("Shared power update depth reached")
+            self._logger.debug("Shared power update depth reached")
             return
         for coordinator in self.get_shared_power_coordinators():
             await coordinator.update_sensors(shared_power_depth=depth + 1)
