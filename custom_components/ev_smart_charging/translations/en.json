@@ -112,7 +112,8 @@
             "opportunistic_charging": { "name": "Opportunistic charging" },
             "opportunistic_type2_charging": { "name": "Opportunistic type2 charging" },
             "low_price_charging": { "name": "Low price charging" },
-            "low_soc_charging": { "name": "Low SOC charging" }
+            "low_soc_charging": { "name": "Low SOC charging" },
+            "power_sharing": { "name": "Power sharing with other chargers" }
         }
     }
 }

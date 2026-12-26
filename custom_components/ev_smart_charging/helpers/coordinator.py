@@ -221,6 +221,48 @@ def get_charging_quarters(
     return charging_quarters
 
 
+def get_lowest_quarters_shared(
+    start_quarter: datetime,
+    ready_quarter: datetime,
+    continuous: bool,
+    raw_two_days: Raw,
+    ev_soc: float,
+    ev_target_soc: float,
+    charing_pct_per_hour: float,
+    shared_quarters: dict[datetime, int],
+) -> list:
+    """From the two-day prices, calculate the cheapest set of quarters,
+    when the charger shares its power with other chargers.
+
+    shared_quarters gives, per quarter start time, the number of other chargers
+    that plan to charge during that quarter. The power is assumed to be shared
+    equally, so the charging speed is divided by the number of chargers
+    charging at the same time. Quarters are added until the planned charging
+    reaches the wanted SOC, or until no more quarters are available."""
+
+    quarters = get_charging_quarters(ev_soc, ev_target_soc, charing_pct_per_hour)
+    if quarters == 0:
+        return []
+
+    raw = raw_two_days.get_raw()
+    soc_to_charge = ev_target_soc - ev_soc
+    while True:
+        lowest_quarters = get_lowest_quarters(
+            start_quarter, ready_quarter, continuous, raw_two_days, quarters
+        )
+        charged = sum(
+            charing_pct_per_hour / 4 / (1 + shared_quarters.get(raw[index]["start"], 0))
+            for index in lowest_quarters
+        )
+        if (
+            charged >= soc_to_charge - 1e-9
+            or len(lowest_quarters) < quarters
+            or quarters >= 24 * 4
+        ):
+            return lowest_quarters
+        quarters = quarters + 1
+
+
 def get_charging_value(charging):
     """Get value for charging now"""
     time_now = dt.now()
@@ -307,18 +349,8 @@ class Scheduler:
         ):
             return
 
-        charging_quarters: int = get_charging_quarters(
-            params["ev_soc"],
-            params["ev_target_soc"],
-            params["charging_pct_per_hour"],
-        )
-        _LOGGER.debug("charging_quarters = %s", charging_quarters)
-        lowest_quarters = get_lowest_quarters(
-            params["start_quarter"],
-            params["ready_quarter"],
-            params["switch_continuous"],
-            raw_two_days,
-            charging_quarters,
+        lowest_quarters = self.get_lowest_quarters_for_soc(
+            params, raw_two_days, params["ev_target_soc"]
         )
         _LOGGER.debug("lowest_quarters = %s", lowest_quarters)
         self.schedule_base = get_charging_original(lowest_quarters, raw_two_days)
@@ -327,22 +359,46 @@ class Scheduler:
             self.schedule_base_min_soc = []
             return
 
+        lowest_quarters = self.get_lowest_quarters_for_soc(
+            params, raw_two_days, params["min_soc"]
+        )
+        _LOGGER.debug("lowest_quarters_min_soc = %s", lowest_quarters)
+        self.schedule_base_min_soc = get_charging_original(
+            lowest_quarters, raw_two_days
+        )
+
+    @staticmethod
+    def get_lowest_quarters_for_soc(
+        params: dict[str, Any], raw_two_days: Raw, target_soc: float
+    ) -> list:
+        """Get the cheapest set of quarters needed to reach target_soc"""
+
+        shared_quarters = params.get("shared_quarters")
+        if shared_quarters:
+            # Other chargers, sharing the same power, plan to charge.
+            return get_lowest_quarters_shared(
+                params["start_quarter"],
+                params["ready_quarter"],
+                params["switch_continuous"],
+                raw_two_days,
+                params["ev_soc"],
+                target_soc,
+                params["charging_pct_per_hour"],
+                shared_quarters,
+            )
+
         charging_quarters: int = get_charging_quarters(
             params["ev_soc"],
-            params["min_soc"],
+            target_soc,
             params["charging_pct_per_hour"],
         )
-        _LOGGER.debug("charging_quarters_min_soc = %s", charging_quarters)
-        lowest_quarters = get_lowest_quarters(
+        _LOGGER.debug("charging_quarters = %s", charging_quarters)
+        return get_lowest_quarters(
             params["start_quarter"],
             params["ready_quarter"],
             params["switch_continuous"],
             raw_two_days,
             charging_quarters,
-        )
-        _LOGGER.debug("lowest_quarters_min_soc = %s", lowest_quarters)
-        self.schedule_base_min_soc = get_charging_original(
-            lowest_quarters, raw_two_days
         )
 
     def base_schedule_exists(self) -> bool:

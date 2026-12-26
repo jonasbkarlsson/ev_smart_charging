@@ -48,6 +48,7 @@ from homeassistant.util import dt
 from custom_components.ev_smart_charging.helpers.price_adaptor import PriceAdaptor
 
 from .const import (
+    DOMAIN,
     CHARGING_STATUS_CHARGING,
     CHARGING_STATUS_DISCONNECTED,
     CHARGING_STATUS_KEEP_ON,
@@ -110,6 +111,10 @@ class ChargerSwitch:
                 self.domain = entity.domain
 
 
+# Maximum number of nested updates between chargers sharing power
+SHARED_POWER_MAX_UPDATE_DEPTH = 8
+
+
 class EVSmartChargingCoordinator:
     """Coordinator class"""
 
@@ -117,6 +122,12 @@ class EVSmartChargingCoordinator:
         """Initialize."""
         self.hass = hass
         self.config_entry = config_entry
+
+        # Per-instance logger: the logger name contains the last 8 characters
+        # of entry_id, so debug output from different coordinators can be told
+        # apart in the log.
+        self._logger = logging.getLogger(f"{__name__}.{config_entry.entry_id[-8:]}")
+
         self.platforms = []
         self.listeners = []
         self.setup_timestamp = None
@@ -139,6 +150,8 @@ class EVSmartChargingCoordinator:
         self.switch_opportunistic_unique_id = None
         self.switch_low_price_charging = None
         self.switch_low_soc_charging = None
+        self.switch_shared_power = None
+        self.shared_power_quarters = set()
         self.switch_opportunistic_type2 = None
         self.switch_opportunistic_type2_entity_id = None
         self.switch_opportunistic_type2_unique_id = None
@@ -825,6 +838,86 @@ class EVSmartChargingCoordinator:
             )
         await self.update_configuration()
 
+    async def switch_shared_power_update(self, state: bool):
+        """Handle the shared power switch"""
+        self.switch_shared_power = state
+        self._logger.debug("switch_shared_power_update = %s", state)
+        await self.update_configuration()
+
+    def get_shared_power_coordinators(self) -> list:
+        """Get the other chargers that share power"""
+        return [
+            coordinator
+            for coordinator in self.hass.data.get(DOMAIN, {}).values()
+            if coordinator is not self
+            and getattr(coordinator, "switch_shared_power", False)
+            and getattr(coordinator, "sensor", None) is not None
+        ]
+
+    def get_shared_quarters(self) -> dict:
+        """Get the number of other chargers, sharing power with this charger,
+        that plan to charge, per quarter start time."""
+        shared_quarters = {}
+        if not self.switch_shared_power:
+            return shared_quarters
+        for coordinator in self.get_shared_power_coordinators():
+            for start in coordinator.shared_power_quarters:
+                shared_quarters[start] = shared_quarters.get(start, 0) + 1
+        return shared_quarters
+
+    def get_planned_quarters(self) -> set:
+        """Get the start times of the quarters this charger plans to use"""
+        if (
+            not self.switch_shared_power
+            or not self.switch_active
+            or not self.switch_ev_connected
+            or self._charging_schedule is None
+        ):
+            return set()
+        return {
+            dt.as_utc(item["start"])
+            for item in self._charging_schedule
+            if item["value"]
+        }
+
+    def get_charging_speed_schedule(self) -> list:
+        """Get the planned charging speed [%/h] for each quarter.
+        The charging speed is divided equally between the chargers sharing power
+        that plan to charge during the same quarter."""
+        if self._charging_schedule is None:
+            return None
+        shared_quarters = self.get_shared_quarters()
+        charging_speed_schedule = []
+        for item in self._charging_schedule:
+            value = 0.0
+            if item["value"]:
+                value = self.charging_pct_per_hour / (
+                    1 + shared_quarters.get(dt.as_utc(item["start"]), 0)
+                )
+            charging_speed_schedule.append(
+                {
+                    "start": dt.as_local(item["start"]),
+                    "end": dt.as_local(item["end"]),
+                    "value": round(value, 2),
+                }
+            )
+        return charging_speed_schedule
+
+    async def update_shared_power(self, depth: int = 0):
+        """Tell the other chargers sharing power if the plan has changed"""
+        planned_quarters = self.get_planned_quarters()
+        if planned_quarters == self.shared_power_quarters:
+            return
+        self._logger.debug("depth = %s", depth)
+        self._logger.debug("old set length = %s", len(self.shared_power_quarters))
+        self._logger.debug("new set length = %s", len(planned_quarters))
+        self.shared_power_quarters = planned_quarters
+        if depth >= SHARED_POWER_MAX_UPDATE_DEPTH:
+            self._logger.debug("Shared power update depth reached")
+            return
+        for coordinator in self.get_shared_power_coordinators():
+            await coordinator.update_sensors(shared_power_depth=depth + 1)
+
     async def update_configuration(self):
         """Called when the configuration has been updated"""
         await self.update_sensors(configuration_updated=True)
@@ -856,6 +949,7 @@ class EVSmartChargingCoordinator:
         old_state: State = None,
         new_state: State = None,
         configuration_updated: bool = False,
+        shared_power_depth: int = 0,
     ):  # pylint: disable=unused-argument
         """Price or EV sensors have been updated."""
 
@@ -1006,6 +1100,7 @@ class EVSmartChargingCoordinator:
             or self.opportunistic_feature_triggered,
             "switch_continuous": self.switch_continuous,
             "max_price": max_price,
+            "shared_quarters": self.get_shared_quarters(),
         }
 
         time_now_local = dt.now()
@@ -1098,6 +1193,8 @@ class EVSmartChargingCoordinator:
         _LOGGER.debug("self._max_price = %s", self.max_price)
         _LOGGER.debug("Current price = %s", self.sensor.current_price)
         await self.update_state()  # Update the charging status
+        await self.update_shared_power(shared_power_depth)
+        self.sensor.charging_speed_schedule = self.get_charging_speed_schedule()
 
     def get_entity_id_from_unique_id(self, unique_id: str) -> str:
         """Get the Entity ID for the entity with the unique_id"""
