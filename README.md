@@ -27,6 +27,7 @@ The integration calculates the set of 15-minute intervals that will give the low
 - Supports manual configuration of other price integrations that fulfills [the listed requirements](https://github.com/jonasbkarlsson/ev_smart_charging/wiki/Supported-price-sensors).
 - Supports a [generic price format](https://github.com/jonasbkarlsson/ev_smart_charging/wiki/Price-sensor). A template sensor can be used to get price information from price integrations without native support and/or to construct other special price information.
 - Supports price information given with 15 minutes and 60 minutes intervals.
+- Supports multiple chargers. Optional support of power sharing between chargers.
 - Configuration of the latest time of the day when the charging should be completed, and the earliest time the charging can start.
 - Selection of preference between one continuous charging session or several (possibly more price optimized) non-continuous charging sessions.
 - Optional setting of minimum SOC level that should be reached independently of the electricity price.
