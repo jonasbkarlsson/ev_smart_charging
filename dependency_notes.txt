@@ -1,0 +1,14 @@
+Dependency notes
+================
+
+habluetooth
+===========
+habluetooth<=9.0.0
+- In tests using Python 3.14
+- Needed since not restricted by pytest-homeassistant
+
+pycares
+=======
+pycares==4.11.0
+- Needed in tests using Python 3.13 from HA 2025.5.3
+
