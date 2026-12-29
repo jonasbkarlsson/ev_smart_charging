@@ -59,7 +59,7 @@ def get_charging_speeds(coordinator: EVSmartChargingCoordinator) -> set:
     """Get the charging speeds used in the charging speed schedule.
     The number of quarters must match the charging schedule."""
     schedule = coordinator.sensor.charging_schedule
-    speed_schedule = coordinator.sensor.charging_speed_schedule
+    speed_schedule = coordinator.get_charging_speed_schedule()
     assert len(speed_schedule) == len(schedule)
     for item, speed_item in zip(schedule, speed_schedule):
         assert item["start"] == speed_item["start"]
@@ -116,12 +116,6 @@ async def test_coordinator_shared_power(
     assert set(coordinator1.get_shared_quarters().values()) == {1}
     assert get_charging_speeds(coordinator1) == {3.0}
     assert get_charging_speeds(coordinator2) == {3.0}
-    assert (
-        coordinator1.sensor.extra_state_attributes["charging_speed_schedule"]
-        == coordinator1.sensor.charging_speed_schedule
-    )
-    # Too large to be stored by the recorder.
-    assert "charging_speed_schedule" in coordinator1.sensor._unrecorded_attributes
 
     # A new update does not change anything.
     await coordinator1.update_sensors()

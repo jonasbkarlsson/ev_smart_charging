@@ -1194,7 +1194,6 @@ class EVSmartChargingCoordinator:
         _LOGGER.debug("Current price = %s", self.sensor.current_price)
         await self.update_state()  # Update the charging status
         await self.update_shared_power(shared_power_depth)
-        self.sensor.charging_speed_schedule = self.get_charging_speed_schedule()
 
     def get_entity_id_from_unique_id(self, unique_id: str) -> str:
         """Get the Entity ID for the entity with the unique_id"""
