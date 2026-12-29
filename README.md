@@ -103,14 +103,16 @@ Entity | Descriptions, valid value ranges and service calls
 `number.ev_smart_charging_low_soc_charging_level` | If the `switch.ev_smart_charging_low_soc_charging` switch is activated, charging will be done immediately if the EV SOC is below this level. Valid values min=0.0, step=1.0, max=100.
 `number.ev_smart_charging_low_price_charging_level` | If the `switch.ev_smart_charging_low_price_charging` switch is activated, charging will be done immediately if the electricity price is below this level. Valid values min=-10000, step=0.01, max=10000.
 
-## Entities - Sensor
+## Entities
+
+### Sensor entities
 
 Entity | Description
 -- | --
 `sensor.ev_smart_charging_charging` | The state is "on" or "off". Can be used with automations to control the EV charger.
 `sensor.ev_smart_charging_status` | The state is one of the following: "Waiting for new prices", "No charging planned", "Waiting for charging to begin", "Charging", "Keeping charger on", "Low price charging", "Low SOC charging", "Disconnected", and "Smart charging not active". In automations, these states are referred to as "waiting_for_new_prices", "no_charging_planned", "waiting_for_charging_to_begin", "charging", "keeping_charger_on", "low_price_charging", "low_soc_charging", "disconnected", and "smart_charging_not_active", independent of the configured language.
 
-## Entities - Switch
+### Switch entities
 
 Switch entites can be set by service calls `switch.toggle`, `switch.turn_on` and `switch.turn_off`.
 
@@ -127,7 +129,7 @@ Entity | Description
 `switch.ev_smart_charging_keep_charger_on` | If "on", the `sensor.ev_smart_charging_charging` will not turn off after completed charge cycle. The feature is intended to enable preconditioning before departure, i.e., preheating/cooling can be done from the power grid instead of the battery. If this option is used, the feature `Electricity price limit` will be turned off, and vice versa. *NOTE* It is required that `switch.ev_smart_charging_ev_connected` is controlled in a proper way in order for this feature to work. Also, there is an assumption made that the EV itself will stop its charging when reaching the target SOC.
 `switch.ev_smart_charging_ev_connected` | Tells the integration that the EV is connected to the charger. Is preferable controlled by automations (see example below). Can avoid problems occuring when the EV is not connected to the charger at the time the charging should start. Using it will also ensure that the `sensor.ev_smart_charging_charging` is set to "off" when the EV is not connected to the charger.
 
-## Entities - Button
+### Button entities
 
 Button entites can be activated by service call `button.press`.
 
