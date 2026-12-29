@@ -34,8 +34,18 @@ scripts/pytest_all_ha_versions_python314                       # matrix over man
 - `helpers/coordinator.py` — pure scheduling logic: `get_lowest_quarters` (continuous vs non-continuous), start/ready-quarter-to-UTC conversion, and the `Scheduler` class that builds a base schedule from prices and derives the final schedule from parameters (max price, opportunistic levels, min SOC, etc.).
 - `helpers/config_flow.py` + `config_flow.py` — config/options flow; `FindEntity` auto-detects price sensors, VW/Tesla SOC sensors, and OCPP devices.
 - `helpers/general.py` — validators, `get_parameter` (options override data), quarter-index helpers.
-- `const.py` — all `CONF_*` keys, defaults, charging-status strings, `VERSION`. User-facing strings are in `translations/{en,da,nb,nl,sv}.json`; add new keys to all of them.
+- `const.py` — all `CONF_*` keys, defaults, charging-status strings, `VERSION`. User-facing strings are in `translations/{en,da,nb,nl,sv}.json`; add new keys to all of them (see "Translations").
 
 ## Tests
 
 `tests/` mirrors the modules (`test_switch.py`, `test_config_flow.py`, `tests/coordinator/`, `tests/helpers/`). Price fixtures are in `tests/price*.py`, `tests/schedule.py` and `tests/const.py`. The project aims for high coverage, so new logic should come with tests.
+
+## Translations
+
+User-facing strings live in `custom_components/ev_smart_charging/translations/{en,da,nb,nl,sv,ar}.json` (add any new key to all of them). When writing or updating translations:
+
+1. **English (`en.json`) is the original language version.** All other languages are translated from it. Add new strings to `en.json` first, then translate; never introduce a key only in a non-English file.
+2. **Use the same terminology as Home Assistant** for HA-specific concepts (e.g. `entity`, `sensor`, `switch`, `input boolean`, `state`, `attribute`, `automation`, `service call`, `configuration`). Match the wording Home Assistant itself uses for those items in each language rather than inventing a new term.
+3. **Reuse existing translations in this project.** Before translating a term or phrase, check the other entries (and other language files) for how the same concept is already rendered; keep using that translation instead of introducing a second synonym (e.g. the same word for "charging", "EV", "charger", "price sensor", "opportunistic" everywhere they appear).
+4. **Be consistent.** The same English term must get the same translation across all keys in a file (and across `config`/`options` sections and repeated labels such as `sensor` attributes vs `number`/`switch` names); keep formatting and punctuation consistent with the surrounding translations (e.g. trailing periods where English has them, preserved technical tokens such as `SOC`, `type2`, `(input_boolean)`).
+
